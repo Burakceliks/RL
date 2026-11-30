@@ -9559,7 +9559,6 @@ def test_tq_env_baseline_site_uses_the_statistics_mask(
     batch = next(iter(components["train_dataloader"])).repeat_interleave(4)
     batch["total_reward"] = torch.tensor([1.0, 0.0, 1.0, 0.0])
     batch["is_looping"] = [True, False, None, None]
-    batch["reasons"] = [["repeated_text"], [], [], []]
     batch["verifier_reward"] = batch["total_reward"].clone()
     # Only the environment-masked row carries a nonzero pre-penalty env reward.
     batch["env_reward"] = torch.tensor([0.0, 0.0, 0.0, 1.0])
@@ -9574,7 +9573,6 @@ def test_tq_env_baseline_site_uses_the_statistics_mask(
     dropped["total_reward"] = torch.ones(4)
     dropped["verifier_reward"] = torch.ones(4)
     dropped["is_looping"] = [True] * 4
-    dropped["reasons"] = [["repeated_text"]] * 4
     dropped_meta = meta.subset(range(4))
     dropped_meta.sample_ids = [f"dropped_{index}" for index in range(4)]
     dropped_metrics = rollout_metrics.copy()
@@ -9632,7 +9630,6 @@ def test_tq_env_baseline_site_uses_the_statistics_mask(
         torch.testing.assert_close(env_baseline[:3], torch.full((3,), 0.25))
     saved = components["logger"].log_batched_dict_as_jsonl.call_args.args[0]
     assert [row["is_looping"] for row in saved["metadata"]] == batch["is_looping"]
-    assert [row["reasons"] for row in saved["metadata"]] == batch["reasons"]
     assert saved["verifier_rewards"] == [1, 0, 1, 0]
     assert saved["rewards"] == [0, 0, 1, 0]
     assert saved["sample_loss_mask"] == [1, 1, 1, 0]

@@ -380,7 +380,6 @@ class SyncRolloutActor:
             "agent_ref",
             "attribution_key",
             "is_looping",
-            "reasons",
             "verifier_reward",
         ):
             if key in fb:
@@ -430,10 +429,9 @@ class SyncRolloutActor:
             tags = [{} for _ in sample_ids]
         for tag, uid in zip(tags, (uid for uid in uids for _ in range(n_per_prompt))):
             tag[GROUP_ID_TAG] = uid
-        for key in ("is_looping", "reasons"):
-            if key in fb:
-                for tag, value in zip(tags, fb[key], strict=True):
-                    tag[key] = value
+        if "is_looping" in fb:
+            for tag, value in zip(tags, fb["is_looping"], strict=True):
+                tag["is_looping"] = value
         trace_rollout_payload(keys=sample_ids, data=bulk_batch)
         meta = kv_first_write(
             bulk_batch,
